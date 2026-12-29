@@ -1,6 +1,7 @@
 // Off-thread inference for both live camera and full photo/video detection. No DOM access.
-import { SETTINGS, LIVE_CANDIDATE, letterbox, decodeYolo, fuse, autoNeedsPrecision, liveAutoRoute } from './detection-core.js?v=hakimi-3';
-import { calculateCorrection, applyCorrection } from './photo.js?v=hakimi-3';
+import { SETTINGS, LIVE_CANDIDATE, letterbox, decodeYolo, fuse, autoNeedsPrecision, liveAutoRoute } from './detection-core.js?v=hakimi-4';
+import { calculateCorrection, applyCorrection } from './photo.js?v=hakimi-4';
+import { loadModelBytes, prepareOrtRuntime } from './asset-loader.js?v=hakimi-4';
 
 const vendor = new URL('./vendor/', import.meta.url);
 const files = {B:'B_original_finetuned.onnx', C:'C_mixed_finetuned.onnx', U:'best_unet.onnx'};
@@ -8,14 +9,13 @@ const labels = {B:'快速检测模型', C:'高精度检测模型', U:'暗光增�
 const cache = new Map();
 let ortPromise, gpuPromise, precisionUntil = 0;
 
-async function runtime() {
-  if (!ortPromise) ortPromise = import(new URL('ort.all.min.mjs', vendor)).then(ort => {
-    ort.env.wasm.wasmPaths = vendor.href;
-    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+async function runtime(onProgress) {
+  if (!ortPromise) ortPromise = (async () => {
+    const ort = await import(new URL('ort.all.min.mjs', vendor));
+    await prepareOrtRuntime(ort, vendor, onProgress);
     ort.env.wasm.proxy = false; // already off the UI thread
-    ort.env.logLevel = 'error';
     return ort;
-  });
+  })().catch(error => { ortPromise = null; throw error; });
   return ortPromise;
 }
 async function hasGpu() {
@@ -25,45 +25,12 @@ async function hasGpu() {
   })();
   return gpuPromise;
 }
-async function fetchModelBytes(response, label, onProgress) {
-  const total = Number(response.headers.get('content-length') || 0);
-  if (!response.body?.getReader || !total) {
-    return await response.arrayBuffer();
-  }
-  const reader = response.body.getReader();
-  const chunks = [];
-  let loaded = 0;
-  let lastEmit = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    loaded += value.byteLength;
-    if (onProgress) {
-      const now = performance.now();
-      if (now - lastEmit >= 150 || loaded >= total) {
-        lastEmit = now;
-        const pct = Math.min(100, Math.round((loaded / total) * 100));
-        onProgress(`正在下载${label}… ${pct}%`);
-      }
-    }
-  }
-  const merged = new Uint8Array(loaded);
-  let offset = 0;
-  for (const chunk of chunks) {
-    merged.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return merged.buffer;
-}
 async function model(key, onProgress) {
   if (!cache.has(key)) cache.set(key, (async () => {
     const label = labels[key] || '模型';
     if (onProgress) onProgress(`正在加载${label}…`);
-    const ort = await runtime();
-    const response = await fetch(new URL('./model/' + files[key], import.meta.url));
-    if (!response.ok) throw new Error('检测模型加载失败。');
-    const bytes = await fetchModelBytes(response, label, onProgress);
+    const ort = await runtime(onProgress);
+    const bytes = await loadModelBytes(files[key], import.meta.url, label, onProgress);
     if (onProgress) onProgress(`正在初始化${label}推理引擎…`);
     let session, provider = 'wasm';
     if (await hasGpu()) {
@@ -178,14 +145,15 @@ self.onmessage=async ({data})=>{
       return;
     }
     const start=performance.now();
+    const report = (msg) => postProgress(id, msg);
     let selected=requested,reason=null;
     if(requested==='auto') ({model:selected,reason}=liveAutoRoute(luma(bitmap),precisionUntil,start));
-    const raw=await branch(bitmap,selected,LIVE_CANDIDATE);
+    const raw=await branch(bitmap,selected,LIVE_CANDIDATE,report);
     if(requested==='auto' && selected==='B' && autoNeedsPrecision(1,raw.boxes)) precisionUntil=performance.now()+1700;
     let fused;
     if(selected==='C'){
-      const enhanced=await enhance(bitmap);
-      fused=fuse(raw.boxes,(await branch(enhanced,'C',LIVE_CANDIDATE)).boxes);
+      const enhanced=await enhance(bitmap,report);
+      fused=fuse(raw.boxes,(await branch(enhanced,'C',LIVE_CANDIDATE,report)).boxes);
     }
     self.postMessage({id,result:{model:selected,requested,reason,raw:raw.boxes,fused,provider:raw.provider}});
   }catch(error){ self.postMessage({id,error:error?.message||'后台推理失败'}); }

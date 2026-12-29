@@ -3,7 +3,7 @@
 export function createLiveDetector() {
   if (typeof Worker !== 'function' || typeof OffscreenCanvas !== 'function' || typeof createImageBitmap !== 'function') return null;
   let worker;
-  try { worker = new Worker(new URL('./detection-live-worker.js?v=hakimi-3', import.meta.url), {type:'module'}); }
+  try { worker = new Worker(new URL('./detection-live-worker.js?v=hakimi-4', import.meta.url), {type:'module'}); }
   catch { return null; }
   let serial=0, pending=null, closed=false, reserved=false, fatalError=null;
   function finish(error,result) {

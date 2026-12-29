@@ -1,3 +1,5 @@
+import { loadModelBytes, prepareOrtRuntime } from './asset-loader.js?v=hakimi-4';
+
 export const MODEL_SIZE = 256;
 const VENDOR = new URL('./vendor/', import.meta.url);
 const models = new Map();
@@ -13,7 +15,6 @@ function supportsWebGL() {
 // with the next provider using the exact same model and input.
 export function createEnhancer({ live = false, providers = ['webgpu', 'webgl', 'wasm'] } = {}) {
   const file = live ? 'nightvision_live.onnx' : 'best_unet.onnx';
-  const model = new URL(`./model/${file}`, import.meta.url);
   let session;
   let provider;
   let next = 0;
@@ -21,21 +22,18 @@ export function createEnhancer({ live = false, providers = ['webgpu', 'webgl', '
   async function resources() {
     if (!models.has(file)) {
       models.set(file, (async () => {
-        let response;
-        try { response = await fetch(model); }
-        catch { throw new Error('无法读取增强模型。请通过项目启动命令打开页面。'); }
-        if (response.status === 404) {
-          throw new Error(`找不到增强模型。请确认项目的 weights 文件夹里有 ${file}。`);
+        let weights;
+        try {
+          weights = await loadModelBytes(file, import.meta.url, live ? '实时增强模型' : '暗光增强模型');
+        } catch (err) {
+          throw new Error(err?.message || `无法读取增强模型 ${file}。`);
         }
-        if (!response.ok) throw new Error('读取增强模型失败。请检查项目文件和启动窗口。');
         let ort;
         try { ort = await import(new URL('ort.all.min.mjs', VENDOR)); }
         catch { throw new Error('本地组件加载失败。请保留 app/vendor 文件夹并重新启动页面。'); }
-        ort.env.wasm.wasmPaths = VENDOR.href;
-        ort.env.wasm.numThreads = crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+        await prepareOrtRuntime(ort, VENDOR);
         ort.env.webgl.pack = true;
-        ort.env.logLevel = 'error';
-        return { ort, weights: await response.arrayBuffer() };
+        return { ort, weights };
       })().catch(error => {
         models.delete(file);
         throw error;

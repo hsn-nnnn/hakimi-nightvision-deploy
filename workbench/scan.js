@@ -1,7 +1,7 @@
-import { recognizeImage, resultText } from './scan-client.js?v=hakimi-3';
-import { normalizedRect, cropPixels, scanSize, brightenPixels, cleanText, exportStem } from './scan-core.js?v=hakimi-3';
-import { buildDocx } from './scan-docx.js?v=hakimi-3';
-import { enhanceScan } from './scan-enhance.js?v=hakimi-3';
+import { recognizeImage, resultText } from './scan-client.js?v=hakimi-4';
+import { normalizedRect, cropPixels, scanSize, brightenPixels, cleanText, exportStem } from './scan-core.js?v=hakimi-4';
+import { buildDocx } from './scan-docx.js?v=hakimi-4';
+import { enhanceScan } from './scan-enhance.js?v=hakimi-4';
 
 export function bindScan() {
   const $ = id => document.getElementById('scan-' + id);

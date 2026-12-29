@@ -1,4 +1,4 @@
-import { MODEL_SIZE } from './inference.js?v=hakimi-3';
+import { MODEL_SIZE } from './inference.js?v=hakimi-4';
 
 const PLANE = MODEL_SIZE ** 2;
 export const PREVIEW_EDGE = 1200;

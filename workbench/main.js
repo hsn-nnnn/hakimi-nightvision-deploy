@@ -1,5 +1,5 @@
-import { createEnhancer } from './inference.js?v=hakimi-3';
-import { calculateCorrection, decodePhoto, MAX_EXPORT_EDGE, modelInput, photoCanvas, photoEdit, png, PREVIEW_EDGE } from './photo.js?v=hakimi-3';
+import { createEnhancer } from './inference.js?v=hakimi-4';
+import { calculateCorrection, decodePhoto, MAX_EXPORT_EDGE, modelInput, photoCanvas, photoEdit, png, PREVIEW_EDGE } from './photo.js?v=hakimi-4';
 
 const get = id => document.getElementById(id);
 const ui = Object.fromEntries([

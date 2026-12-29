@@ -1,6 +1,6 @@
-import { createEnhancer, MODEL_SIZE } from './inference.js?v=hakimi-3';
-import { canvasContext, readFrame, resizeCanvas } from './media-frames.js?v=hakimi-3';
-import { applyCorrection, calculateCorrection } from './photo.js?v=hakimi-3';
+import { createEnhancer, MODEL_SIZE } from './inference.js?v=hakimi-4';
+import { canvasContext, readFrame, resizeCanvas } from './media-frames.js?v=hakimi-4';
+import { applyCorrection, calculateCorrection } from './photo.js?v=hakimi-4';
 
 const MAX_BYTES = 150 * 1024 ** 2;
 const MAX_SECONDS = 180;
