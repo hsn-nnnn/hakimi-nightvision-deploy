@@ -419,7 +419,7 @@ export function bindDetection() {
     if (image) status('模式已切换，请重新检测。');
   });
   ui.run.addEventListener('click', run);
-  ui.confidence.addEventListener('input', () => { ui['confidence-value'].value = ui.confidence.value + '%'; refresh(); });
+  ui.confidence.addEventListener('input', () => { ui['confidence-value'].value = ui.confidence.value + '%'; ui.confidence.style.setProperty('--fill', ui['confidence-value'].value); refresh(); });
   ui.save.addEventListener('click', () => {
     if (!result) return;
     const threshold = Number(ui.confidence.value) / 100;

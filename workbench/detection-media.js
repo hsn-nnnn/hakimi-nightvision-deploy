@@ -52,7 +52,7 @@ export function bindDetectionMedia({detectImage, draw, modeLabel}) {
     'empty','result','preview','source-label','view-raw','view-detect'].map(id => [id,get(id)]));
   let source = 'photo', url = null, stream = null, fileName = '', running = false, loading = false, generation = 0;
   let sampleIndex = 0, records = [], latest = null, fps = 2, cameraStart = 0;
-  let live = null, videoMode = 'auto', cameraMode = 'B', overlayTimer = null;
+  let live = null, videoMode = 'auto', cameraMode = 'auto', overlayTimer = null;
   const threshold = () => Number(ui.confidence.value) / 100;
   const status = text => { ui.status.textContent = text; };
   const error = message => { ui.error.hidden = !message; ui.error.textContent = message || ''; };
@@ -146,11 +146,11 @@ export function bindDetectionMedia({detectImage, draw, modeLabel}) {
     ui.mode.value = next === 'camera' ? cameraMode : videoMode;
     ui.confidence.min = next === 'camera' ? '5' : '0';
     if (Number(ui.confidence.value) < Number(ui.confidence.min)) ui.confidence.value = ui.confidence.min;
-    ui['confidence-value'].value = ui.confidence.value+'%';
+    ui['confidence-value'].value = ui.confidence.value+'%'; ui.confidence.style.setProperty('--fill', ui['confidence-value'].value);
     error(''); ui.name.textContent = '';
     ui.overlay.hidden=next!=='camera';
     ui['source-label'].textContent = next === 'camera' ? '实时画面（最近检测框）' : '原视频采样帧';
-    status(next === 'camera' ? '实时默认快速检测，后台处理最新画面。' : '选择视频后按采样频率逐帧检测，可暂停或导出结果。');
+    status(next === 'camera' ? '实时默认自动检测，后台处理最新画面。' : '选择视频后按采样频率逐帧检测，可暂停或导出结果。');
     controls();
   }
   async function loadVideo(file) {
@@ -279,7 +279,7 @@ export function bindDetectionMedia({detectImage, draw, modeLabel}) {
     } catch(e) { if(active(id)) error(e.message); }
     finally { if (active(id)) { loading = false; controls(); } }
   });
-  ui.confidence.addEventListener('input', () => { ui['confidence-value'].value = ui.confidence.value + '%'; render(); });
+  ui.confidence.addEventListener('input', () => { ui['confidence-value'].value = ui.confidence.value + '%'; ui.confidence.style.setProperty('--fill', ui['confidence-value'].value); render(); });
   ui.export.addEventListener('click', () => {
     if (!records.length) return;
     const data = {source, filename:fileName || 'camera', sampling_fps:source === 'video' ? fps : null, threshold:threshold(), class_names:CLASS_NAMES,

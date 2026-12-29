@@ -116,11 +116,30 @@ export function bindScan() {
   });
   // A built-in original text card, generated locally. Its OCR is real, not a canned result.
   $('sample').addEventListener('click',()=>{
-    const card=document.createElement('canvas');card.width=1400;card.height=850;const c=card.getContext('2d');
-    c.fillStyle='#30332f';c.fillRect(0,0,1400,850);c.fillStyle='#a5aaa1';c.textBaseline='top';
-    c.font='bold 72px sans-serif';c.fillText('夜间文字扫描',100,120);c.font='52px sans-serif';
-    c.fillText('保留原图，记录每一个细节。',100,280);c.fillText('Night Vision 2026',100,420);c.fillText('扫描编号：1234567890',100,560);
-    card.toBlob(blob=>void loadFile(new File([blob],'夜间扫描样片.png',{type:'image/png'})));
+    const card = document.createElement('canvas');
+    card.width = 1200;
+    card.height = 760;
+    const c = card.getContext('2d');
+    // A single synthetic notebook page, with light falling off towards the desk edge.
+    const light = c.createLinearGradient(0, 30, 240, 760);
+    light.addColorStop(0, '#706450');
+    light.addColorStop(.55, '#443c30');
+    light.addColorStop(1, '#0b0908');
+    c.fillStyle = light;
+    c.fillRect(0, 0, card.width, card.height);
+    c.fillStyle = 'rgba(0,0,0,.22)';
+    for (let y = 166; y < 760; y += 112) c.fillRect(0, y, 1200, 2);
+    c.fillRect(72, 0, 3, 760);
+    c.fillStyle = '#0a0908';
+    c.font = 'bold 64px "Microsoft YaHei", sans-serif';
+    c.fillText('夜间自习计划', 112, 132);
+    c.font = '48px "Microsoft YaHei", sans-serif';
+    ['数学练习：完成第 36 页', '英语阅读：整理五个生词', '物理实验：记录小车速度', '明天带上实验记录本'].forEach((line, i) => {
+      c.fillText(line, 112, 248 + i * 112);
+    });
+    c.font = '40px "Microsoft YaHei", sans-serif';
+    c.fillText('交作业时间：上午', 112, 696);
+    card.toBlob(blob => void loadFile(new File([blob], '晚自习笔记.png', {type:'image/png'})));
   });
   function prepare() {
     const r=cropPixels(selection||{x:0,y:0,width:1,height:1},image.width,image.height),size=scanSize(r.width,r.height);
