@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f3e8">
+  <meta name="description" content="哈基米工作台：夜间目标检测、照片与视频低光增强、实时取景与文字扫描。">
+  <title>哈基米工作台 · 目标检测</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/hakimi.svg">
+  <link rel="stylesheet" href="./styles.css?v=detection-8">
+  <link rel="stylesheet" href="./studio-ui.css?v=2">
+  <script type="module" src="./main.js?v=controls-3"></script>
+  <script type="module" src="./modes.js?v=hakimi-1"></script>
+  <script type="module" src="./studio-ui.js?v=hakimi-1"></script>
+  <link rel="stylesheet" href="./scan.css?v=2">
+  <link rel="stylesheet" href="./hakimi-theme.css?v=2">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="scan-icon" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M8 9h8m-8 3h8m-8 3h5"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></symbol>
+    <symbol id="compare-arrows" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></symbol>
+    <symbol id="picture" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></symbol>
+    <symbol id="video-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="camera-icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="detect-icon" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+    <symbol id="adjust-icon" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h3m4 0h9"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+    <symbol id="history-icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="../#deploy">
+        <span class="hakimi-logo-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fdd062" stroke-width="2.2" stroke-linecap="round">
+            <path d="M5 10l-1-5 5 2h6l5-2-1 5v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-6z"/>
+            <circle cx="9.5" cy="13" r="1" fill="#fdd062"/>
+            <circle cx="14.5" cy="13" r="1" fill="#fdd062"/>
+          </svg>
+        </span>
+        <span class="hakimi-brand-text">哈基米<span>工作台</span></span>
+      </a>
+      <div class="hakimi-topbar-right">
+        <p class="privacy"><svg class="icon"><use href="#lock"/></svg><span id="privacy-text">照片和视频仅在本机处理</span></p>
+        <a class="hakimi-switch-link" href="../#deploy">← 装配与部署</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell main">
+
+
+    <div class="page-content">
+    <div id="photo-mode" hidden>
+    <div class="intro">
+      <h1>照片增强</h1>
+      <div id="history-trigger" class="mobile-tools"></div>
+    </div>
+
+    <section class="workspace" aria-label="照片工作台">
+      <div class="stage">
+        <div class="stage-header">
+          <span class="filename" id="filename">照片预览</span>
+          <button class="button secondary" id="replace" type="button" hidden>换一张</button>
+          <input id="file" type="file" accept="image/*,.avif,.heic,.heif" aria-label="选择照片文件" hidden>
+        </div>
+
+        <div id="stage-frame" class="frame" data-stage="empty">
+          <div id="empty" class="empty">
+            <div class="empty-icon"><svg class="icon"><use href="#picture"/></svg></div>
+            <h2>选择一张暗光照片</h2>
+            <p>拖入、粘贴，或从相册选择</p>
+            <div class="empty-actions">
+              <button class="button primary" id="choose" type="button"><svg class="icon"><use href="#upload"/></svg>选择照片</button>
+              <button class="button secondary" id="sample" type="button">试用样片</button>
+            </div>
+          </div>
+
+          <div class="compare" id="compare" hidden>
+            <img class="photo" id="original" alt="原图" draggable="false">
+            <canvas class="photo enhanced" id="enhanced" aria-label="增强后"></canvas>
+            <div class="photo-label before" aria-hidden="true">原图</div>
+            <div class="photo-label after" aria-hidden="true">增强后</div>
+            <div class="divider" aria-hidden="true"><span class="grip"><svg class="icon"><use href="#compare-arrows"/></svg></span></div>
+            <input class="compare-range" id="split" type="range" min="0" max="100" value="46" aria-label="前后对比，原图所占比例">
+            <div id="region-overlay" class="region-overlay" hidden tabindex="0" role="group" aria-label="拖动或按方向键选择增强区域，按 Enter 确认，Esc 取消">
+              <div id="region-box" class="region-box" hidden></div>
+            </div>
+          </div>
+
+          <div class="loading" id="loading" hidden><span class="spinner" aria-hidden="true"></span><span>正在增强照片…</span></div>
+          <div class="drop-hint" aria-hidden="true">松开鼠标，开始增强</div>
+        </div>
+        <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+        <p id="error" class="error" role="alert" hidden></p>
+      </div>
+
+      <aside class="inspector" aria-labelledby="adjust-title">
+        <h2 id="adjust-title">调整效果</h2>
+        <div id="global-controls">
+        <div class="control-label"><label for="strength">全图增强强度</label><output id="strength-value" for="strength">100%</output></div>
+        <input id="strength" class="strength-range" type="range" min="0" max="100" value="100" disabled>
+        <p class="control-help">调整整张照片的增强幅度。</p>
+        </div>
+        <div id="photo-advanced">
+        <div class="adjust-section">
+          <label class="control-label" for="scene">场景模式</label>
+          <select id="scene" class="scene-select" disabled>
+            <option value="standard">标准</option>
+            <option value="portrait">人像</option>
+            <option value="landscape">风景</option>
+            <option value="text">文字</option>
+          </select>
+          <p class="control-help" id="scene-help">原始模型增强结果。</p>
+        </div>
+        <div class="adjust-section">
+          <div class="control-label">局部增强</div>
+          <div class="region-actions">
+            <button id="region-select" class="button secondary" type="button" disabled aria-pressed="false">框选区域</button>
+            <button id="region-clear" class="button secondary" type="button" disabled>清除</button>
+          </div>
+          <p class="control-help" id="region-help">框选后仅增强选区，区域外保持原图。</p>
+
+        </div>
+        </div>
+          <div id="region-controls" hidden>
+            <div class="control-label"><label for="region-strength">选区强度</label><output id="region-value" for="region-strength">100%</output></div>
+            <input id="region-strength" class="strength-range" type="range" min="0" max="100" value="100" disabled>
+
+          </div>
+        <div class="inspector-actions">
+          <div id="adjust-trigger" class="mobile-tools"></div>
+        <button class="button primary save" id="save" type="button" disabled><svg class="icon"><use href="#download"/></svg><span>保存照片</span></button>
+        </div>
+      </aside>
+    </section>
+
+    <section id="history-panel" class="history" aria-labelledby="history-title">
+      <h2 id="history-title">本次记录</h2>
+      <p id="history-empty" class="history-empty">处理过的照片会出现在这里，随时可以回看或再下载。</p>
+      <ul class="history-list" id="history" hidden></ul>
+    </section>
+    </div>
+
+    <div id="video-mode" hidden>
+      <div class="intro">
+        <h1>视频增强</h1>
+        <p>逐帧提亮暗处，处理完成后可同步对比和保存。</p>
+      </div>
+      <section class="media-workspace" aria-label="视频工作台">
+        <input id="video-file" type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv" aria-label="选择视频文件" hidden>
+        <div class="media-empty empty" id="video-empty">
+          <div class="empty-icon"><svg class="icon"><use href="#video-icon"/></svg></div>
+          <h2>选择一段暗光视频</h2>
+          <p>建议先试 5–10 秒的片段。支持浏览器能读取的 MP4、MOV 和 WebM。</p>
+          <button class="button primary" type="button" id="video-choose"><svg class="icon"><use href="#upload"/></svg>选择视频</button>
+        </div>
+        <div id="video-result" hidden>
+          <div class="media-toolbar">
+            <div class="media-file"><span class="filename" id="video-name"></span><button class="button secondary" type="button" id="video-replace">换一个</button></div>
+            <button class="button primary" type="button" id="video-save" disabled><svg class="icon"><use href="#download"/></svg>下载增强视频</button>
+          </div>
+          <div class="media-grid">
+            <div class="media-pane"><span class="photo-label before">原视频</span><video id="video-original" aria-label="原视频" playsinline preload="auto"></video></div>
+            <div class="media-pane"><span class="photo-label before">增强后</span><video id="video-enhanced" aria-label="增强后视频" playsinline muted preload="auto"></video><div class="media-overlay" id="video-progress">
+              <span id="video-status" role="status">正在读取视频…</span>
+              <progress id="video-percent" aria-label="视频增强进度" max="100"></progress>
+              <button class="button secondary" type="button" id="video-cancel">取消处理</button>
+            </div></div>
+          </div>
+          <div class="transport" id="video-transport" hidden>
+            <button class="button primary" type="button" id="video-play"><svg class="icon"><use href="#play"/></svg><span>播放</span></button>
+            <input class="strength-range" type="range" id="video-seek" min="0" max="1" step="0.01" value="0" aria-label="同步播放进度">
+            <output class="video-time" id="video-time" for="video-seek">00:00 / 00:00</output>
+          </div>
+        </div>
+        <p id="video-error" class="error" role="alert" hidden></p>
+        <p id="video-note" class="media-note" role="status" hidden></p>
+      </section>
+    </div>
+
+    <div id="camera-mode" hidden>
+      <div class="intro">
+        <h1>实时夜视取景</h1>
+        <p>开启摄像头，同时查看原画面和增强后的画面。</p>
+      </div>
+      <section class="media-workspace" aria-label="实时夜视工作台">
+        <div class="media-empty empty" id="camera-empty">
+          <div class="empty-icon"><svg class="icon"><use href="#video-icon"/></svg></div>
+          <h2>用摄像头看看暗处</h2>
+          <p>开启取景后，画面只在当前设备上增强。</p>
+          <button class="button primary" type="button" id="camera-start"><svg class="icon"><use href="#video-icon"/></svg>开启摄像头</button>
+        </div>
+        <div id="camera-result" hidden>
+          <div class="media-toolbar">
+            <div class="camera-rate"><span aria-hidden="true"></span><output id="camera-rate">等待摄像头…</output></div>
+            <div class="camera-actions">
+              <button class="button secondary" type="button" id="camera-snapshot" disabled><svg class="icon"><use href="#picture"/></svg>拍照</button>
+              <button class="button primary" type="button" id="camera-record" disabled><span class="record-dot" aria-hidden="true"></span><span id="camera-record-label">开始录像</span></button>
+              <button class="button secondary" type="button" id="camera-stop">关闭摄像头</button>
+            </div>
+          </div>
+          <div class="media-grid">
+            <div class="media-pane"><span class="photo-label before">原画面</span><video id="camera-feed" autoplay playsinline muted aria-label="原画面"></video></div>
+            <div class="media-pane"><span class="photo-label before">增强后</span><canvas id="camera-enhanced" aria-label="增强后画面"></canvas><div class="camera-placeholder" id="camera-wait" role="status">等待增强画面</div></div>
+          </div>
+        </div>
+        <p id="camera-error" class="error" role="alert" hidden></p>
+        <p id="camera-note" class="media-note" role="status" hidden></p>
+        <div class="camera-export" id="camera-export" hidden>
+          <p id="camera-export-status" class="media-note" role="status"></p>
+          <button id="camera-download" class="button secondary" type="button" hidden>下载录像</button>
+        </div>
+      </section>
+    </div>
+    <div id="detection-mode">
+      <div class="intro">
+        <h1>暗光目标检测</h1>
+        <p>识别照片、视频和实时画面中的 12 类常见物体。</p>
+      </div>
+      <section class="media-workspace detection-workspace" aria-label="目标检测工作台">
+        <div class="detect-source-tabs" role="group" aria-label="检测来源">
+          <button type="button" class="button secondary" data-detect-source="photo" aria-pressed="true">照片检测</button>
+          <button type="button" class="button secondary" data-detect-source="video" aria-pressed="false">视频检测</button>
+          <button type="button" class="button secondary" data-detect-source="camera" aria-pressed="false">实时检测</button>
+        </div>
+        <div class="detect-source-pane" id="detect-photo-pane">
+        <div class="detect-toolbar">
+          <input id="detect-file" type="file" accept="image/*,.heic,.heif" hidden>
+          <button id="detect-choose" class="button secondary" type="button"><svg class="icon"><use href="#upload"/></svg>选择照片</button>
+          <button id="detect-sample" class="button secondary" type="button">试用样片</button>
+          <label for="detect-mode" class="visually-hidden">检测模式</label>
+          <select id="detect-mode" class="scene-select">
+            <option value="B">快速检测</option>
+            <option value="C" selected>高精度检测</option>
+            <option value="auto">自动检测</option>
+          </select>
+          <button id="detect-run" class="button primary" type="button" disabled>开始检测</button>
+        </div>
+        <p class="media-note" id="detect-status" role="status">请选择一张照片。</p>
+        <p id="detect-error" class="error" role="alert" hidden></p>
+        <div id="detect-empty" class="empty detect-empty">
+          <div class="empty-icon"><svg class="icon"><use href="#detect-icon"/></svg></div>
+          <h2>检测夜间场景中的物体</h2>
+          <p>快速检测原图；高精度模式结合增强图提高识别效果。</p>
+        </div>
+        <div id="detect-results" data-dual="false" data-view="raw" hidden>
+          <div class="detect-result-header"><span class="filename" id="detect-name"></span><label for="detect-confidence">置信度 <output id="detect-confidence-value">25%</output></label>
+            <input id="detect-confidence" class="strength-range" type="range" min="0" max="100" value="25" disabled>
+            <button id="detect-save" class="button secondary" type="button" disabled>导出检测结果</button></div>
+          <div class="detect-view-tabs" role="group" aria-label="查看检测结果">
+            <button type="button" class="button secondary" data-detect-view="raw" aria-pressed="true">原图</button>
+            <button type="button" class="button secondary" data-detect-view="enhanced" aria-pressed="false">增强图</button>
+            <button type="button" class="button secondary" data-detect-view="fused" aria-pressed="false">融合结果</button>
+          </div>
+          <div class="detect-grid">
+            <article class="detect-card" id="detect-raw-card"><div class="detect-card-title"><strong>原图检测</strong><span id="detect-raw-count">待检测</span></div><canvas id="detect-raw" aria-label="原图检测框"></canvas></article>
+            <article class="detect-card" id="detect-enhanced-card" hidden><div class="detect-card-title"><strong>增强图检测</strong><span id="detect-enhanced-count"></span></div><canvas id="detect-enhanced" aria-label="增强图检测框"></canvas></article>
+            <article class="detect-card" id="detect-fused-card" hidden><div class="detect-card-title"><strong>双路融合</strong><span id="detect-fused-count"></span></div><canvas id="detect-fused" aria-label="双路融合检测框"></canvas></article>
+          </div>
+          <p class="media-note" id="detect-summary" aria-live="polite"></p>
+        </div>
+        </div>
+        <div class="detect-source-pane" id="detect-media-pane" hidden>
+          <div class="detect-toolbar dm-toolbar">
+            <input id="dm-file" type="file" accept="video/*,.mp4,.mov,.webm,.m4v" hidden>
+            <button id="dm-choose" class="button secondary" type="button">选择视频</button>
+            <button id="dm-camera-start" class="button primary" type="button" hidden>开启摄像头</button>
+            <label for="dm-mode" class="visually-hidden">视频或实时检测模式</label>
+            <select id="dm-mode" class="scene-select">
+              <option value="B">快速检测</option><option value="C">高精度检测</option><option value="auto" selected>自动检测</option>
+            </select>
+            <div id="dm-video-options" class="dm-fps">
+              <label for="dm-fps">采样</label>
+              <select id="dm-fps" class="scene-select"><option value="1">1 帧/秒</option><option value="2" selected>2 帧/秒</option><option value="5">5 帧/秒</option></select>
+            </div>
+            <button id="dm-start" class="button primary" type="button" disabled>开始检测</button>
+            <button id="dm-pause" class="button secondary" type="button" hidden>暂停</button>
+          </div>
+          <p class="media-note dm-note" id="dm-status" role="status"></p>
+          <p id="dm-error" class="error" role="alert" hidden></p>
+          <div id="dm-empty" class="empty detect-empty">
+            <div class="empty-icon"><svg class="icon"><use href="#video-icon"/></svg></div>
+            <h2>选择视频或开启摄像头</h2>
+            <p>检测在本机完成，速度取决于设备与检测模式。</p>
+          </div>
+          <div id="dm-result" class="dm-result" data-view="raw" hidden>
+            <div class="detect-result-header">
+              <span class="filename" id="dm-name"></span>
+              <label for="dm-confidence">置信度 <output id="dm-confidence-value">25%</output></label>
+              <input id="dm-confidence" class="strength-range" type="range" min="0" max="100" value="25" disabled>
+              <button id="dm-export" type="button" class="button secondary" disabled>导出检测结果</button>
+            </div>
+            <div class="dm-view-tabs" role="group" aria-label="视频检测画面">
+              <button id="dm-view-raw" type="button" class="button secondary" aria-pressed="true">原画面</button>
+              <button id="dm-view-detect" type="button" class="button secondary" aria-pressed="false">检测画面</button>
+            </div>
+            <div class="dm-grid">
+              <article class="detect-card" id="dm-preview"><div class="detect-card-title"><strong id="dm-source-label">原视频采样帧</strong></div><div class="dm-preview-frame"><video id="dm-raw" muted playsinline preload="auto" aria-label="原始视频画面"></video><canvas id="dm-overlay" aria-hidden="true" hidden></canvas></div></article>
+              <article class="detect-card" id="dm-output"><div class="detect-card-title"><strong>最近检测帧</strong><span id="dm-count">待检测</span></div><canvas id="dm-canvas" aria-label="带目标框的画面"></canvas></article>
+            </div>
+            <div class="transport dm-transport">
+              <input id="dm-seek" type="range" class="strength-range" min="0" max="0" step="0.1" value="0" aria-label="视频检测进度" disabled>
+              <output class="video-time" id="dm-time">00:00 / 00:00</output>
+            </div>
+            <p id="dm-summary" class="media-note dm-note" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div id="scan-mode" hidden>
+      <section class="intro"><h1>文字扫描</h1><p>拍下暗处的文字，识别、编辑，再保存为 Word。</p></section>
+      <section class="scan-workspace" aria-label="夜间文字扫描">
+        <div class="scan-source">
+          <div class="scan-toolbar">
+            <button id="scan-pick" class="button secondary" type="button">选择图片</button>
+            <button id="scan-capture" class="button secondary" type="button">拍照</button>
+            <span id="scan-filename" class="scan-filename"></span>
+            <input id="scan-input" class="visually-hidden" type="file" accept="image/*" aria-label="上传扫描图片">
+            <input id="scan-camera" class="visually-hidden" type="file" accept="image/*" capture="environment" aria-label="拍摄文字图片">
+          </div>
+          <div class="scan-frame">
+            <div id="scan-empty" class="scan-empty"><svg class="icon" aria-hidden="true"><use href="#scan-icon"/></svg><h2>把暗处的文字，带到眼前。</h2><p>选择或拖入图片，也可以直接拍照。</p><button id="scan-sample" type="button" class="button secondary">试用文字样片</button></div>
+            <div id="scan-preview" class="scan-preview" hidden><canvas id="scan-canvas" tabindex="0" aria-label="文字图片：拖动框选识别区域，Esc清除选区"></canvas></div>
+            <div id="scan-preview-tabs" class="scan-preview-tabs" role="group" aria-label="扫描图片预览" hidden><button id="scan-view-original" type="button" aria-pressed="true">原图</button><button id="scan-view-processed" type="button" aria-pressed="false">识别图</button></div>
+          </div>
+          <div class="scan-image-tools"><span id="scan-region">识别整张图片</span><button id="scan-clear-region" class="button secondary" type="button" disabled>清除选区</button><button id="scan-rotate" class="button secondary" type="button" disabled>旋转90°</button></div>
+        </div>
+        <div class="scan-result">
+          <div class="scan-options">
+            <label>识别语言<select id="scan-language" class="scene-select"><option value="chi_sim+eng">中文 / English 自动识别</option><option value="digits">数字与符号</option></select></label>
+            <label>图片处理<select id="scan-treatment" class="scene-select"><option value="original">原图（推荐）</option><option value="enhance">模型增强后识别</option><option value="lift">暗图轻度提亮</option></select></label>
+          </div>
+          <div class="scan-run"><button id="scan-recognize" class="button primary" type="button" disabled>识别文字</button><button id="scan-cancel" class="button secondary" type="button" hidden>取消</button><progress id="scan-progress" max="1" value="0" aria-label="文字识别进度" hidden></progress></div>
+          <p id="scan-status" class="scan-status" aria-live="polite">图片上传至OCR服务识别，处理后不保存。</p>
+          <p id="scan-error" class="error" role="alert" hidden></p>
+          <div class="scan-result-heading"><label for="scan-text">识别结果</label><span id="scan-count">0 字符</span></div>
+          <textarea id="scan-text" spellcheck="false" placeholder="识别结果会显示在这里，可直接修改。" aria-label="可编辑的识别结果"></textarea>
+          <label class="scan-attach"><input id="scan-attach" type="checkbox">Word 附上本次识别图片</label>
+          <div class="scan-export"><button id="scan-copy" class="button secondary" type="button" disabled>复制</button><button id="scan-txt" class="button secondary" type="button" disabled>TXT</button><button id="scan-word" class="button primary" type="button" disabled>导出 Word</button></div>
+        </div>
+      </section>
+    </div>
+    </div>
+  </main>
+    <nav id="studio-nav" class="mode-nav" aria-label="功能导航">
+      <a href="#detection" data-mode="detection" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#detect-icon"/></svg><span>目标检测</span></a>
+      <a href="#photo" data-mode="photo"><svg class="icon" aria-hidden="true"><use href="#picture"/></svg><span>照片增强</span></a>
+      <a href="#video" data-mode="video"><svg class="icon" aria-hidden="true"><use href="#video-icon"/></svg><span>视频增强</span></a>
+      <a href="#camera" data-mode="camera"><svg class="icon" aria-hidden="true"><use href="#camera-icon"/></svg><span>实时取景</span></a>
+      <a href="#scan" data-mode="scan"><svg class="icon" aria-hidden="true"><use href="#scan-icon"/></svg><span>文字扫描</span></a>
+    </nav>
+</body>
+</html>
+
+
+
+

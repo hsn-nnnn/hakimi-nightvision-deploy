@@ -1,0 +1,508 @@
+/* Hakimi Workshop Warm Theme — aligns workbench UI with the Hakimi 3D platform */
+
+:root,
+:root[data-theme] {
+  color-scheme: light !important;
+  --background: #f6f3e8 !important;
+  --bg: #f6f3e8;
+  --panel: #faf7ee !important;
+  --muted-panel: #efeade !important;
+  --tile: #f9f6ec;
+  --tile-border: #e9e4d8;
+  --line: #ebe6da;
+  --warm-line: #d9d2bf;
+
+  --text: #0e1932 !important;
+  --ink: #0e1932;
+  --ink-soft: #2b3346;
+  --muted: #5d6272 !important;
+  --faint: #8a8d96;
+  --stroke: #d9d2bf !important;
+  --stroke-soft: #e7e2d4 !important;
+
+  --accent: #1e3a5c !important;
+  --accent-fill: #fdd062 !important;
+  --accent-ink: #2b2611 !important;
+  --accent-hover: #ffdd84 !important;
+  --active: #1e3a5c !important;
+
+  --yellow-hi: #ffdd84;
+  --yellow: #fdd062;
+  --yellow-lo: #f6c047;
+  --yellow-ink: #2b2611;
+  --g-yellow-flat: linear-gradient(180deg, #ffd977 0%, #f6c047 100%);
+  --shadow-card: inset 0 1px #ffffffe6, 0 1px 2px #50421e0d, 0 6px 18px -6px #50421e1a;
+  --shadow-yellow: inset 0 1px #ffffff8c, inset 0 -1px #9669002e, 0 2px 6px #aa780a40;
+
+  --navy: #1e3a5c;
+  --navy-deep: #13203a;
+  --green: #1f9a78;
+
+  /* Deep navy viewport surface matching ManboKit terminal */
+  --mat: #13203a !important;
+  --mat-text: #f6f3e8 !important;
+  --mat-muted: #9eb0cb !important;
+  --mat-accent: #fdd062 !important;
+
+  --glass: rgba(250, 247, 238, 0.92) !important;
+  --glass-solid: #faf7ee !important;
+  --glass-edge: #dfd8c4 !important;
+
+  --error-fill: #fff0ee !important;
+  --error-text: #982a25 !important;
+  --error-border: #e1b2ae !important;
+
+  --radius: 18px !important;
+  --radius-control: 12px !important;
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif !important;
+}
+
+/* Force warm workshop theme even when OS prefers dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light !important;
+    --background: #f6f3e8 !important;
+    --panel: #faf7ee !important;
+    --muted-panel: #efeade !important;
+    --text: #0e1932 !important;
+    --muted: #5d6272 !important;
+    --stroke: #d9d2bf !important;
+    --stroke-soft: #e7e2d4 !important;
+    --accent: #1e3a5c !important;
+    --accent-fill: #fdd062 !important;
+    --accent-ink: #2b2611 !important;
+    --accent-hover: #ffdd84 !important;
+    --active: #1e3a5c !important;
+    --mat: #13203a !important;
+    --mat-text: #f6f3e8 !important;
+    --mat-muted: #9eb0cb !important;
+    --mat-accent: #fdd062 !important;
+    --glass: rgba(250, 247, 238, 0.92) !important;
+    --glass-solid: #faf7ee !important;
+    --glass-edge: #dfd8c4 !important;
+    --error-fill: #fff0ee !important;
+    --error-text: #982a25 !important;
+    --error-border: #e1b2ae !important;
+  }
+}
+
+html,
+body {
+  background: var(--background) !important;
+  color: var(--ink-soft) !important;
+}
+
+body {
+  grid-template-rows: 70px minmax(0, 1fr) !important;
+}
+
+/* TOPBAR matching Hakimi 3D platform */
+.topbar {
+  background: var(--background) !important;
+  border-bottom: 1px solid #ebe6da !important;
+}
+
+.topbar .shell {
+  padding: 0 22px !important;
+}
+
+.brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  text-decoration: none !important;
+  color: var(--ink) !important;
+}
+
+.hakimi-logo-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--navy-deep);
+  border: 2.5px solid var(--yellow);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px #13203a28;
+  flex-shrink: 0;
+}
+
+.hakimi-brand-text {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.hakimi-brand-text span {
+  color: var(--navy);
+  margin-left: 2px;
+}
+
+.hakimi-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.privacy {
+  background: var(--panel);
+  border: 1px solid var(--stroke-soft);
+  border-radius: 999px;
+  padding: 5px 11px;
+  color: var(--muted) !important;
+  font-size: 12px !important;
+  box-shadow: inset 0 1px #ffffffc0;
+}
+
+.privacy .icon {
+  color: var(--green) !important;
+}
+
+.hakimi-switch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--g-yellow-flat);
+  border: 1px solid #e6b843;
+  color: var(--yellow-ink);
+  box-shadow: var(--shadow-yellow);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.hakimi-switch-link:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+/* SEGMENTED PILL NAV centered in topbar */
+.mode-nav {
+  top: 12px !important;
+  background: #ede9dc !important;
+  border: 1px solid #dfd8c4 !important;
+  border-radius: 999px !important;
+  padding: 4px !important;
+  gap: 3px !important;
+  box-shadow: inset 0 1px 2px #0000000d;
+  isolation: isolate;
+}
+
+.mode-nav a {
+  min-height: 36px !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  color: var(--muted) !important;
+  font-size: 13.5px !important;
+  font-weight: 650 !important;
+}
+
+.mode-nav a:hover:not([aria-current]) {
+  background: #e4ded0 !important;
+  color: var(--ink) !important;
+}
+
+.mode-nav a[aria-current],
+.studio-ready .mode-nav a[aria-current] {
+  background: linear-gradient(180deg, #284a70 0%, #1e3a5c 100%) !important;
+  box-shadow: 0 2px 6px #13203a38 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.mode-nav a[aria-current] .icon {
+  color: var(--yellow) !important;
+}
+
+.nav-selection {
+  display: none !important;
+}
+
+/* MAIN HEADINGS & WORKSPACE */
+.main.shell {
+  padding: 10px 22px 20px !important;
+}
+
+.intro h1 {
+  color: var(--ink) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.intro p {
+  color: var(--muted) !important;
+}
+
+/* CARDS matching ManboKit warm cards */
+.inspector,
+.history,
+.detect-card,
+.scan-result {
+  background: var(--panel) !important;
+  border: 1px solid var(--stroke-soft) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--shadow-card) !important;
+  color: var(--ink-soft) !important;
+}
+
+#detect-summary,
+#dm-summary {
+  color: var(--ink) !important;
+  line-height: 1.5 !important;
+  padding-top: 4px !important;
+  overflow: visible !important;
+}
+
+.detect-card-title {
+  background: #f5f0e2 !important;
+  border-bottom: 1px solid var(--stroke-soft) !important;
+  color: var(--ink) !important;
+}
+
+.detect-card-title span {
+  color: var(--navy) !important;
+  font-weight: 700 !important;
+}
+
+/* DEEP NAVY VIEWPORT FRAMES */
+.frame,
+.compare,
+.media-pane,
+.media-empty,
+.detect-empty,
+.dm-preview-frame,
+.dm-grid video,
+.scan-frame {
+  background: var(--navy-deep) !important;
+  border: 1px solid #1e3a5c !important;
+  color: var(--mat-text) !important;
+}
+
+.frame,
+.media-pane,
+.media-empty,
+.detect-empty,
+.scan-frame {
+  border-radius: 18px !important;
+  box-shadow: 0 10px 26px -14px #13203a66;
+}
+
+.frame .empty-icon,
+.media-empty .empty-icon,
+.detect-empty .empty-icon,
+.scan-empty > .icon {
+  color: var(--yellow) !important;
+}
+
+.frame .empty p,
+.media-empty p,
+.detect-empty p,
+.scan-empty p,
+.camera-placeholder {
+  color: #a9b8cf !important;
+}
+
+/* BUTTONS — gold primary, warm paper secondary */
+.button.primary,
+.frame .empty .primary {
+  background: var(--g-yellow-flat) !important;
+  border: 1px solid #e6b843 !important;
+  color: var(--yellow-ink) !important;
+  box-shadow: var(--shadow-yellow) !important;
+  font-weight: 700 !important;
+}
+
+.button.primary:hover:not(:disabled),
+.frame .empty .primary:hover:not(:disabled) {
+  filter: brightness(1.04) !important;
+  background: linear-gradient(180deg, #ffe08a 0%, #f8c652 100%) !important;
+}
+
+.button.secondary {
+  background: #f2ede0 !important;
+  border: 1px solid #ded7c4 !important;
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+}
+
+.button.secondary:hover:not(:disabled) {
+  background: #e9e2cf !important;
+  color: var(--navy) !important;
+  border-color: var(--navy) !important;
+}
+
+.frame .empty .secondary,
+.media-empty .secondary,
+.detect-empty .secondary,
+.scan-empty .button.secondary {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(253, 208, 98, 0.45) !important;
+  color: #f6f3e8 !important;
+}
+
+.frame .empty .secondary:hover:not(:disabled),
+.media-empty .secondary:hover:not(:disabled),
+.detect-empty .secondary:hover:not(:disabled) {
+  background: rgba(253, 208, 98, 0.22) !important;
+  color: #fff !important;
+}
+
+/* SEGMENTED TABS inside detection / scan */
+.detect-source-tabs,
+.detect-view-tabs,
+.dm-view-tabs,
+.scan-preview-tabs {
+  background: #ede9dc !important;
+  border: 1px solid #dfd8c4 !important;
+  border-radius: 12px !important;
+}
+
+:is(.detect-source-tabs, .detect-view-tabs, .dm-view-tabs) .button {
+  color: var(--muted) !important;
+}
+
+:is(.detect-source-tabs, .detect-view-tabs, .dm-view-tabs) .button[aria-pressed="true"],
+.scan-preview-tabs button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #284a70 0%, #1e3a5c 100%) !important;
+  border-color: #13203a !important;
+  color: #ffffff !important;
+}
+
+/* INPUTS, SELECTS, RANGE SLIDERS */
+.scene-select,
+.scan-options select,
+#scan-text {
+  background: #fffdf7 !important;
+  border: 1px solid #d9d2bf !important;
+  color: var(--ink) !important;
+  border-radius: 11px !important;
+}
+
+.control-label output {
+  color: var(--navy) !important;
+  font-weight: 700 !important;
+}
+
+.strength-range::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--navy) var(--fill, 50%), #ded8c7 var(--fill, 50%)) !important;
+}
+
+.strength-range::-moz-range-track {
+  background: linear-gradient(to right, var(--navy) var(--fill, 50%), #ded8c7 var(--fill, 50%)) !important;
+}
+
+.strength-range::-webkit-slider-thumb {
+  background: var(--yellow) !important;
+  border: 2px solid var(--navy) !important;
+}
+
+.strength-range::-moz-range-thumb {
+  background: var(--yellow) !important;
+  border: 2px solid var(--navy) !important;
+}
+
+#region-select[aria-pressed="true"] {
+  background: var(--navy) !important;
+  color: #fff !important;
+  border-color: var(--navy-deep) !important;
+}
+
+.photo-label {
+  background: rgba(19, 32, 58, 0.88) !important;
+  color: var(--yellow) !important;
+  border: 1px solid rgba(253, 208, 98, 0.35);
+}
+
+.grip {
+  background: var(--navy) !important;
+  color: var(--yellow) !important;
+  border: 2px solid var(--yellow) !important;
+}
+
+.spinner {
+  border-top-color: var(--yellow) !important;
+}
+
+.drop-hint,
+.region-box {
+  color: var(--yellow) !important;
+  border-color: var(--yellow) !important;
+}
+
+.history-item {
+  background: #f2ede0 !important;
+  border: 1px solid #e4decb !important;
+  color: var(--ink) !important;
+}
+
+.history-item:hover {
+  border-color: var(--navy) !important;
+}
+
+.scan-attach input {
+  accent-color: var(--navy) !important;
+}
+
+.scan-run progress {
+  accent-color: var(--yellow) !important;
+}
+
+:is(a, button, select, input):focus-visible {
+  outline: 2px solid var(--navy) !important;
+  outline-offset: 2px !important;
+}
+
+/* Responsive adjustments */
+@media (min-width: 801px) and (max-width: 1280px) {
+  .mode-nav a {
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+  }
+  .mode-nav .icon {
+    display: none !important;
+  }
+  .privacy {
+    display: none !important;
+  }
+}
+
+@media (max-width: 800px) {
+  body,
+  body[data-active-mode="detection"] {
+    grid-template-rows: 54px minmax(0, 1fr) auto !important;
+  }
+  .hakimi-brand-text {
+    font-size: 16px;
+  }
+  .hakimi-logo-badge {
+    width: 28px;
+    height: 28px;
+  }
+  .privacy {
+    display: none !important;
+  }
+  .hakimi-switch-link {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .mode-nav,
+  body[data-active-mode="detection"] .mode-nav {
+    top: auto !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    border-radius: 22px !important;
+    background: rgba(250, 247, 238, 0.94) !important;
+    border: 1px solid #dfd8c4 !important;
+  }
+  .mode-nav a,
+  body[data-active-mode="detection"] .mode-nav a {
+    border-radius: 17px !important;
+    font-size: 10.5px !important;
+    padding: 4px 2px !important;
+  }
+}
