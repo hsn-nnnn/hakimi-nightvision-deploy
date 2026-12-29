@@ -42,7 +42,7 @@ async function model(key, onProgress) {
   })().catch(error => { cache.delete(key); throw error; }));
   return cache.get(key);
 }
-async function run(key, data, dims, onProgress) {
+async function run(key, data, dims, onProgress, readOutput) {
   const state = await model(key, onProgress);
   const tensor = new state.ort.Tensor('float32', data, dims);
   let outputs;
@@ -56,7 +56,11 @@ async function run(key, data, dims, onProgress) {
       outputs = await state.session.run({[state.session.inputNames[0]]:tensor});
     }
     const output = outputs[state.session.outputNames[0]];
-    return {data: Float32Array.from(await output.getData()), dims: output.dims.slice(), provider: state.provider};
+    // Consume the tensor synchronously before disposal. Only independent
+    // boxes or correction values may leave this scope.
+    const values = await output.getData();
+    const floats = values instanceof Float32Array ? values : Float32Array.from(values);
+    return {value: readOutput(floats, output.dims), provider: state.provider};
   } finally {
     tensor.dispose();
     if (outputs) Object.values(outputs).forEach(t => t.dispose());
@@ -89,14 +93,15 @@ async function branch(frame, key, candidate = LIVE_CANDIDATE, onProgress = null)
   detectorCtx.imageSmoothingQuality='low';
   detectorCtx.drawImage(frame,geometry.left,geometry.top,geometry.width,geometry.height);
   rgb(detectorCtx.getImageData(0,0,640,640).data,detectorPixels);
-  const result=await run(key,detectorPixels,[1,3,640,640],onProgress);
-  return {boxes:decodeYolo(result.data,result.dims,geometry,candidate),provider:result.provider};
+  const {value: boxes, provider} = await run(key, detectorPixels, [1,3,640,640], onProgress,
+    (values, dims) => decodeYolo(values, dims, geometry, candidate));
+  return {boxes, provider};
 }
 async function enhance(frame, onProgress = null) {
   enhanceCtx.drawImage(frame,0,0,256,256);
   rgb(enhanceCtx.getImageData(0,0,256,256).data,enhancePixels);
-  const out=await run('U',enhancePixels,[1,3,256,256],onProgress);
-  const correction=calculateCorrection(enhancePixels,out.data);
+  const {value: correction} = await run('U', enhancePixels, [1,3,256,256], onProgress,
+    values => calculateCorrection(enhancePixels, values));
   const canvas=new OffscreenCanvas(frame.width,frame.height), ctx=canvas.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(frame,0,0);
   const image=ctx.getImageData(0,0,canvas.width,canvas.height), original=new Uint8ClampedArray(image.data);

@@ -109,14 +109,21 @@ export function sceneRGB(r, g, b, scene) {
 
 export function applyCorrection(pixels, width, height, correction, strength, options = {}) {
   const { scene = 'standard', region = null, localStrength = 1 } = options;
+  // Only exclusive edits can skip the surrounding pixels. Keep the feather test
+  // inside the rounded bounds to handle fractional selections at image edges.
+  const localOnly = region && strength === 0;
+  const xStart = localOnly ? Math.max(0, Math.floor(region.x * width)) : 0;
+  const xEnd = localOnly ? Math.min(width, Math.ceil((region.x + region.w) * width)) : width;
+  const yStart = localOnly ? Math.max(0, Math.floor(region.y * height)) : 0;
+  const yEnd = localOnly ? Math.min(height, Math.ceil((region.y + region.h) * height)) : height;
   const cols = interpolationMap(width);
   const rows = interpolationMap(height);
   const values = new Float64Array(3);
-  for (let y = 0; y < height; y++) {
+  for (let y = yStart; y < yEnd; y++) {
     const top = rows.start[y] * MODEL_SIZE;
     const bottom = rows.end[y] * MODEL_SIZE;
     const wy = rows.fraction[y];
-    for (let x = 0; x < width; x++) {
+    for (let x = xStart; x < xEnd; x++) {
       const alpha = region ? regionalStrength((x + .5) / width, (y + .5) / height, strength, region, localStrength) : strength;
       if (alpha <= 0) continue;
       const index = (y * width + x) * 4;
