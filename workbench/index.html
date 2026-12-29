@@ -7,6 +7,11 @@
   <meta name="description" content="哈基米工作台：夜间目标检测、照片与视频低光增强、实时取景与文字扫描。">
   <title>哈基米工作台 · 目标检测</title>
   <link rel="icon" type="image/svg+xml" href="./assets/hakimi.svg">
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1' || window.self !== window.top) {
+      document.documentElement.classList.add('is-embedded');
+    }
+  </script>
   <link rel="stylesheet" href="./styles.css?v=detection-8">
   <link rel="stylesheet" href="./studio-ui.css?v=2">
   <script type="module" src="./main.js?v=controls-3"></script>
@@ -45,12 +50,8 @@
         <span class="hakimi-brand-text">哈基米<span>工作台</span></span>
       </a>
       <div class="hakimi-topbar-right">
-        <nav class="hakimi-platform-links" aria-label="返回视觉平台">
-          <a href="../#parts">硬件载体</a>
-          <a href="../#deploy">算法部署</a>
-          <a href="../#arena">3D 仿真</a>
-        </nav>
         <p class="privacy"><svg class="icon"><use href="#lock"/></svg><span id="privacy-text">照片和视频仅在本机处理</span></p>
+        <a class="hakimi-switch-link" href="../#parts">← 返回载体与仿真</a>
       </div>
     </div>
   </header>
