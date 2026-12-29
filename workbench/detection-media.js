@@ -1,5 +1,5 @@
-import { createLiveDetector } from './detection-live-client.js?v=hakimi-4';
-import { CLASSES, CLASS_NAMES, visibleBoxes, exportBoxes, nextSampleTime } from './detection-core.js?v=hakimi-4';
+import { createLiveDetector } from './detection-live-client.js?v=hakimi-5';
+import { CLASSES, CLASS_NAMES, visibleBoxes, exportBoxes, nextSampleTime } from './detection-core.js?v=hakimi-5';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const formatTime = value => {

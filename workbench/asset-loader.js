@@ -103,7 +103,7 @@ export async function fetchBinaryWithProgress(
             const now = performance.now();
             if (now - lastEmit >= 120 || (total > 0 && loaded >= total)) {
               lastEmit = now;
-              if (total > 0) {
+              if (total > 0 && loaded <= total) {
                 const pct = Math.min(100, Math.round((loaded / total) * 100));
                 onProgress(`正在下载${label}… ${pct}% (${formatMB(loaded)}/${formatMB(total)} MB)`);
               } else {
@@ -127,7 +127,10 @@ export async function fetchBinaryWithProgress(
       if (merged.byteLength < minBytes) {
         throw new Error(`文件大小异常 (${merged.byteLength} bytes)`);
       }
-      if (total > 0 && merged.byteLength !== total) {
+      // Cross-origin CDNs (jsDelivr) serve gzip/br: Content-Length is the compressed
+      // wire size while the readable stream yields decompressed bytes (merged >= total).
+      // Only reject if fewer bytes arrived than Content-Length.
+      if (total > 0 && merged.byteLength < total) {
         throw new Error(`文件未下载完整 (${merged.byteLength}/${total})`);
       }
 

@@ -1,7 +1,7 @@
 // Off-thread inference for both live camera and full photo/video detection. No DOM access.
-import { SETTINGS, LIVE_CANDIDATE, letterbox, decodeYolo, fuse, autoNeedsPrecision, liveAutoRoute } from './detection-core.js?v=hakimi-4';
-import { calculateCorrection, applyCorrection } from './photo.js?v=hakimi-4';
-import { loadModelBytes, prepareOrtRuntime } from './asset-loader.js?v=hakimi-4';
+import { SETTINGS, LIVE_CANDIDATE, letterbox, decodeYolo, fuse, autoNeedsPrecision, liveAutoRoute } from './detection-core.js?v=hakimi-5';
+import { calculateCorrection, applyCorrection } from './photo.js?v=hakimi-5';
+import { loadModelBytes, prepareOrtRuntime } from './asset-loader.js?v=hakimi-5';
 
 const vendor = new URL('./vendor/', import.meta.url);
 const files = {B:'B_original_finetuned.onnx', C:'C_mixed_finetuned.onnx', U:'best_unet.onnx'};

@@ -1,4 +1,4 @@
-import { loadModelBytes, prepareOrtRuntime } from './asset-loader.js?v=hakimi-4';
+import { loadModelBytes, prepareOrtRuntime } from './asset-loader.js?v=hakimi-5';
 
 export const MODEL_SIZE = 256;
 const VENDOR = new URL('./vendor/', import.meta.url);

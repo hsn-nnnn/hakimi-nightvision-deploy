@@ -1,5 +1,5 @@
-import { createEnhancer } from './inference.js?v=hakimi-4';
-import { modelInput, calculateCorrection, applyCorrection } from './photo.js?v=hakimi-4';
+import { createEnhancer } from './inference.js?v=hakimi-5';
+import { modelInput, calculateCorrection, applyCorrection } from './photo.js?v=hakimi-5';
 
 // A single scan avoids WebGL shader compilation, especially costly on software GPUs.
 const enhancer = createEnhancer({ providers: ['webgpu', 'wasm'] });

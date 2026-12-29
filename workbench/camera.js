@@ -1,6 +1,6 @@
-import { createEnhancer, MODEL_SIZE } from './inference.js?v=hakimi-4';
-import { canvasContext, readFrame, resizeCanvas, writeFrame } from './media-frames.js?v=hakimi-4';
-import { bindCameraCapture } from './camera-capture.js?v=hakimi-4';
+import { createEnhancer, MODEL_SIZE } from './inference.js?v=hakimi-5';
+import { canvasContext, readFrame, resizeCanvas, writeFrame } from './media-frames.js?v=hakimi-5';
+import { bindCameraCapture } from './camera-capture.js?v=hakimi-5';
 
 const LEVELS = [480, 360, MODEL_SIZE];
 const FPS_GOAL = 10;
