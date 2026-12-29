@@ -132,14 +132,14 @@ export function bindScan() {
     c.fillRect(72, 0, 3, 760);
     c.fillStyle = '#0a0908';
     c.font = 'bold 64px "Microsoft YaHei", sans-serif';
-    c.fillText('夜间自习计划', 112, 132);
+    c.fillText('深夜补作业清单', 112, 132);
     c.font = '48px "Microsoft YaHei", sans-serif';
     ['数学练习：完成第 36 页', '英语阅读：整理五个生词', '物理实验：记录小车速度', '明天带上实验记录本'].forEach((line, i) => {
       c.fillText(line, 112, 248 + i * 112);
     });
     c.font = '40px "Microsoft YaHei", sans-serif';
     c.fillText('交作业时间：上午', 112, 696);
-    card.toBlob(blob => void loadFile(new File([blob], '晚自习笔记.png', {type:'image/png'})));
+    card.toBlob(blob => void loadFile(new File([blob], '深夜作业样片.png', {type:'image/png'})));
   });
   function prepare() {
     const r=cropPixels(selection||{x:0,y:0,width:1,height:1},image.width,image.height),size=scanSize(r.width,r.height);

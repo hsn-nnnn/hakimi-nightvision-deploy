@@ -1,4 +1,4 @@
-import { bindScan } from './scan.js?v=hakimi-5';
+import { bindScan } from './scan.js?v=hakimi-6';
 import { bindVideo } from './video.js?v=hakimi-5';
 import { bindCamera } from './camera.js?v=hakimi-5';
 

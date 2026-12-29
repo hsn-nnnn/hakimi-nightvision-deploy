@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="./styles.css?v=hakimi-5">
   <link rel="stylesheet" href="./studio-ui.css?v=hakimi-5">
   <script type="module" src="./main.js?v=hakimi-5"></script>
-  <script type="module" src="./modes.js?v=hakimi-5"></script>
+  <script type="module" src="./modes.js?v=hakimi-6"></script>
   <script type="module" src="./studio-ui.js?v=hakimi-5"></script>
   <link rel="stylesheet" href="./scan.css?v=hakimi-5">
-  <link rel="stylesheet" href="./hakimi-theme.css?v=hakimi-5">
+  <link rel="stylesheet" href="./hakimi-theme.css?v=hakimi-6">
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -225,16 +225,7 @@
     <div id="detection-mode">
       <div class="intro">
         <h1>暗光目标检测</h1>
-        <aside class="hakimi-note"><svg viewBox="0 0 64 52" aria-hidden="true">
-          <g fill="#ffcf57" stroke="#173451" stroke-width="2.4" stroke-linejoin="round">
-            <path d="M13 27Q1 33 3 20L7 7Q9 2 22 13M51 27Q63 33 61 20L57 7Q55 2 42 13"/>
-            <rect x="10" y="10" width="44" height="35" rx="14" fill="#ffdf87"/>
-            <rect x="15" y="16" width="34" height="22" rx="10" fill="#173451"/>
-            <path d="M26 10V7Q32 3 38 7V10Z"/>
-          </g>
-          <path d="M23 24v4m18-4v4m-12 2q3 4 6 0" fill="none" stroke="#ffdf87" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="32" cy="42" r="1.6" fill="#173451"/>
-        </svg><span><b>哈基米</b>天黑了，我陪你找找周围有什么。</span></aside>
+        <aside class="hakimi-note"><span class="hakimi-companion" aria-hidden="true"></span><span class="hakimi-note__bubble"><b>哈基米</b>天黑了，我陪你找找周围有什么。</span></aside>
       </div>
       <section class="media-workspace detection-workspace" aria-label="目标检测工作台">
         <div class="detect-source-tabs" role="group" aria-label="检测来源">
@@ -249,9 +240,9 @@
           <button id="detect-sample" class="button secondary" type="button">试用样片</button>
           <label for="detect-mode" class="visually-hidden">检测模式</label>
           <select id="detect-mode" class="scene-select">
+            <option value="auto" selected>自动检测</option>
             <option value="B">快速检测</option>
             <option value="C">高精度检测</option>
-            <option value="auto" selected>自动检测</option>
           </select>
           <button id="detect-run" class="button primary" type="button" disabled>开始检测</button>
         </div>
@@ -286,7 +277,7 @@
             <button id="dm-camera-start" class="button primary" type="button" hidden>开启摄像头</button>
             <label for="dm-mode" class="visually-hidden">视频或实时检测模式</label>
             <select id="dm-mode" class="scene-select">
-              <option value="B">快速检测</option><option value="C">高精度检测</option><option value="auto" selected>自动检测</option>
+              <option value="auto" selected>自动检测</option><option value="B">快速检测</option><option value="C">高精度检测</option>
             </select>
             <div id="dm-video-options" class="dm-fps">
               <label for="dm-fps">采样</label>
@@ -327,16 +318,7 @@
       </section>
     </div>
     <div id="scan-mode" hidden>
-      <section class="intro"><h1>文字扫描</h1><aside class="hakimi-note"><svg viewBox="0 0 64 52" aria-hidden="true">
-          <g fill="#ffcf57" stroke="#173451" stroke-width="2.4" stroke-linejoin="round">
-            <path d="M13 27Q1 33 3 20L7 7Q9 2 22 13M51 27Q63 33 61 20L57 7Q55 2 42 13"/>
-            <rect x="10" y="10" width="44" height="35" rx="14" fill="#ffdf87"/>
-            <rect x="15" y="16" width="34" height="22" rx="10" fill="#173451"/>
-            <path d="M26 10V7Q32 3 38 7V10Z"/>
-          </g>
-          <path d="M23 24v4m18-4v4m-12 2q3 4 6 0" fill="none" stroke="#ffdf87" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="32" cy="42" r="1.6" fill="#173451"/>
-        </svg><span><b>哈基米</b>晚自习还没结束？我来帮你把笔记整理成 Word。</span></aside></section>
+      <section class="intro"><h1>文字扫描</h1><aside class="hakimi-note"><span class="hakimi-companion" aria-hidden="true"></span><span class="hakimi-note__bubble"><b>哈基米</b>还在熬夜补作业？拍下草稿，我帮你转成可编辑的文字。</span></aside></section>
       <section class="scan-workspace" aria-label="夜间文字扫描">
         <div class="scan-source">
           <div class="scan-toolbar">
@@ -347,7 +329,7 @@
             <input id="scan-camera" class="visually-hidden" type="file" accept="image/*" capture="environment" aria-label="拍摄文字图片">
           </div>
           <div class="scan-frame">
-            <div id="scan-empty" class="scan-empty"><svg class="icon" aria-hidden="true"><use href="#scan-icon"/></svg><h2>和哈基米一起整理笔记</h2><p>试试晚自习样片，比较原图和模型增强后的最后一行。</p><button id="scan-sample" type="button" class="button secondary">试用晚自习笔记</button></div>
+            <div id="scan-empty" class="scan-empty"><svg class="icon" aria-hidden="true"><use href="#scan-icon"/></svg><h2>深夜补作业，哈基米帮你抄草稿</h2><p>用暗光作业样片，看看提亮前后最后一行读得怎么样。</p><button id="scan-sample" type="button" class="button secondary">试用暗光作业样片</button></div>
             <div id="scan-preview" class="scan-preview" hidden><canvas id="scan-canvas" tabindex="0" aria-label="文字图片：拖动框选识别区域，Esc清除选区"></canvas></div>
             <div id="scan-preview-tabs" class="scan-preview-tabs" role="group" aria-label="扫描图片预览" hidden><button id="scan-view-original" type="button" aria-pressed="true">原图</button><button id="scan-view-processed" type="button" aria-pressed="false">识别图</button></div>
           </div>
@@ -359,7 +341,7 @@
             <label>图片处理<select id="scan-treatment" class="scene-select"><option value="original">原图识别</option><option value="enhance">模型增强后识别</option><option value="lift">暗图轻度提亮</option></select></label>
           </div>
           <div class="scan-run"><button id="scan-recognize" class="button primary" type="button" disabled>识别文字</button><button id="scan-cancel" class="button secondary" type="button" hidden>取消</button><progress id="scan-progress" max="1" value="0" aria-label="文字识别进度" hidden></progress></div>
-          <p id="scan-status" class="scan-status" aria-live="polite">图片上传至OCR服务识别，处理后不保存。</p>
+          <p id="scan-status" class="scan-status" aria-live="polite"></p>
           <p id="scan-error" class="error" role="alert" hidden></p>
           <div class="scan-result-heading"><label for="scan-text">识别结果</label><span id="scan-count">0 字符</span></div>
           <textarea id="scan-text" spellcheck="false" placeholder="识别结果会显示在这里，可直接修改。" aria-label="可编辑的识别结果"></textarea>
