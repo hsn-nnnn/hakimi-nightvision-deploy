@@ -285,8 +285,38 @@ body {
 #dm-summary {
   color: var(--ink) !important;
   line-height: 1.5 !important;
-  padding-top: 4px !important;
+  min-height: 20px !important;
+  padding: 2px 2px 4px !important;
   overflow: visible !important;
+}
+
+#detect-status.is-busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--navy) !important;
+  font-weight: 600;
+}
+
+#detect-status.is-busy::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid #d9d2bf;
+  border-top-color: var(--navy);
+  animation: hakimi-spin 0.75s linear infinite;
+}
+
+@keyframes hakimi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.detect-card canvas {
+  background: var(--navy-deep) !important;
 }
 
 .detect-card-title {
@@ -583,13 +613,28 @@ html.is-embedded .topbar {
 }
 
 @media (max-width: 800px) {
-  html.is-embedded body,
-  html.is-embedded body[data-active-mode="detection"] {
-    grid-template-rows: minmax(0, 1fr) auto !important;
-  }
   body,
   body[data-active-mode="detection"] {
     grid-template-rows: 54px minmax(0, 1fr) auto !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html.is-embedded body,
+  html.is-embedded body[data-active-mode="detection"] {
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html.is-embedded .main.shell,
+  html.is-embedded body[data-active-mode="detection"] .main.shell {
+    grid-row: 1 !important;
+    grid-column: 1 !important;
+    min-height: 0 !important;
+    padding: 8px 10px 4px !important;
+  }
+  html.is-embedded .mode-nav,
+  html.is-embedded body[data-active-mode="detection"] .mode-nav {
+    grid-row: 2 !important;
+    grid-column: 1 !important;
+    margin: 4px auto calc(6px + env(safe-area-inset-bottom)) !important;
   }
   .hakimi-brand-text {
     font-size: 16px;

@@ -1,5 +1,5 @@
-import { createEnhancer } from './inference.js';
-import { calculateCorrection, decodePhoto, MAX_EXPORT_EDGE, modelInput, photoCanvas, photoEdit, png, PREVIEW_EDGE } from './photo.js?v=controls-3';
+import { createEnhancer } from './inference.js?v=hakimi-3';
+import { calculateCorrection, decodePhoto, MAX_EXPORT_EDGE, modelInput, photoCanvas, photoEdit, png, PREVIEW_EDGE } from './photo.js?v=hakimi-3';
 
 const get = id => document.getElementById(id);
 const ui = Object.fromEntries([
@@ -410,4 +410,11 @@ window.addEventListener('pagehide', event => {
   }
 });
 
-enhancer.preload().catch(() => {});
+let preloaded = false;
+function maybePreloadPhoto() {
+  if (preloaded || location.hash !== '#photo') return;
+  preloaded = true;
+  enhancer.preload().catch(() => {});
+}
+maybePreloadPhoto();
+window.addEventListener('hashchange', maybePreloadPhoto);

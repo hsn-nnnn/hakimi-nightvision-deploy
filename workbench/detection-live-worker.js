@@ -1,9 +1,10 @@
-// Camera-only inference. No DOM access and no accumulating frame queue.
-import { SETTINGS, LIVE_CANDIDATE, letterbox, decodeYolo, fuse, autoNeedsPrecision, liveAutoRoute } from './detection-core.js?v=detection-8';
-import { calculateCorrection, applyCorrection } from './photo.js?v=controls-3';
+// Off-thread inference for both live camera and full photo/video detection. No DOM access.
+import { SETTINGS, LIVE_CANDIDATE, letterbox, decodeYolo, fuse, autoNeedsPrecision, liveAutoRoute } from './detection-core.js?v=hakimi-3';
+import { calculateCorrection, applyCorrection } from './photo.js?v=hakimi-3';
 
 const vendor = new URL('./vendor/', import.meta.url);
 const files = {B:'B_original_finetuned.onnx', C:'C_mixed_finetuned.onnx', U:'best_unet.onnx'};
+const labels = {B:'快速检测模型', C:'高精度检测模型', U:'暗光增强模型'};
 const cache = new Map();
 let ortPromise, gpuPromise, precisionUntil = 0;
 
@@ -24,12 +25,46 @@ async function hasGpu() {
   })();
   return gpuPromise;
 }
-async function model(key) {
+async function fetchModelBytes(response, label, onProgress) {
+  const total = Number(response.headers.get('content-length') || 0);
+  if (!response.body?.getReader || !total) {
+    return await response.arrayBuffer();
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let loaded = 0;
+  let lastEmit = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    loaded += value.byteLength;
+    if (onProgress) {
+      const now = performance.now();
+      if (now - lastEmit >= 150 || loaded >= total) {
+        lastEmit = now;
+        const pct = Math.min(100, Math.round((loaded / total) * 100));
+        onProgress(`正在下载${label}… ${pct}%`);
+      }
+    }
+  }
+  const merged = new Uint8Array(loaded);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return merged.buffer;
+}
+async function model(key, onProgress) {
   if (!cache.has(key)) cache.set(key, (async () => {
+    const label = labels[key] || '模型';
+    if (onProgress) onProgress(`正在加载${label}…`);
     const ort = await runtime();
     const response = await fetch(new URL('./model/' + files[key], import.meta.url));
-    if (!response.ok) throw new Error('实时检测模型加载失败。');
-    const bytes = await response.arrayBuffer();
+    if (!response.ok) throw new Error('检测模型加载失败。');
+    const bytes = await fetchModelBytes(response, label, onProgress);
+    if (onProgress) onProgress(`正在初始化${label}推理引擎…`);
     let session, provider = 'wasm';
     if (await hasGpu()) {
       try { session = await ort.InferenceSession.create(bytes, {executionProviders:['webgpu']}); provider = 'webgpu'; }
@@ -40,8 +75,8 @@ async function model(key) {
   })().catch(error => { cache.delete(key); throw error; }));
   return cache.get(key);
 }
-async function run(key, data, dims) {
-  const state = await model(key);
+async function run(key, data, dims, onProgress) {
+  const state = await model(key, onProgress);
   const tensor = new state.ort.Tensor('float32', data, dims);
   let outputs;
   try {
@@ -81,19 +116,19 @@ function luma(frame) {
   for(let i=0;i<pixels.length;i+=4) sum+=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];
   return sum/(32*32*255);
 }
-async function branch(frame,key) {
+async function branch(frame, key, candidate = LIVE_CANDIDATE, onProgress = null) {
   const geometry = letterbox(frame.width,frame.height);
   detectorCtx.fillStyle='#727272';detectorCtx.fillRect(0,0,640,640);
   detectorCtx.imageSmoothingQuality='low';
   detectorCtx.drawImage(frame,geometry.left,geometry.top,geometry.width,geometry.height);
   rgb(detectorCtx.getImageData(0,0,640,640).data,detectorPixels);
-  const result=await run(key,detectorPixels,[1,3,640,640]);
-  return {boxes:decodeYolo(result.data,result.dims,geometry,LIVE_CANDIDATE),provider:result.provider};
+  const result=await run(key,detectorPixels,[1,3,640,640],onProgress);
+  return {boxes:decodeYolo(result.data,result.dims,geometry,candidate),provider:result.provider};
 }
-async function enhance(frame) {
+async function enhance(frame, onProgress = null) {
   enhanceCtx.drawImage(frame,0,0,256,256);
   rgb(enhanceCtx.getImageData(0,0,256,256).data,enhancePixels);
-  const out=await run('U',enhancePixels,[1,3,256,256]);
+  const out=await run('U',enhancePixels,[1,3,256,256],onProgress);
   const correction=calculateCorrection(enhancePixels,out.data);
   const canvas=new OffscreenCanvas(frame.width,frame.height), ctx=canvas.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(frame,0,0);
@@ -103,18 +138,54 @@ async function enhance(frame) {
   ctx.putImageData(image,0,0);
   return canvas;
 }
+function postProgress(id, message) {
+  self.postMessage({id, progress: message});
+}
 self.onmessage=async ({data})=>{
-  const {id, bitmap, requested}=data;
+  const {id, kind, bitmap, requested}=data;
   try {
+    if (kind === 'full') {
+      const report = (msg) => postProgress(id, msg);
+      let selected = requested, reason = null, raw;
+      if (requested === 'auto') {
+        const frameLuma = luma(bitmap);
+        reason = autoNeedsPrecision(frameLuma);
+        if (!reason) {
+          report('自动判断 · 正在快速检测…');
+          raw = await branch(bitmap, 'B', SETTINGS.candidate, report);
+          reason = autoNeedsPrecision(frameLuma, raw.boxes);
+        }
+        selected = reason ? 'C' : 'B';
+        if (reason) raw = undefined;
+      }
+      if (!raw) {
+        report('正在检测原图…');
+        raw = await branch(bitmap, selected, SETTINGS.candidate, report);
+      }
+      let enhanced, fused, enhancedImage;
+      const transfer = [];
+      if (selected === 'C') {
+        report('正在增强图像…');
+        const enhancedCanvas = await enhance(bitmap, report);
+        report('正在检测增强图并进行双路融合…');
+        const enhBranch = await branch(enhancedCanvas, 'C', SETTINGS.candidate, report);
+        enhanced = enhBranch.boxes;
+        fused = fuse(raw.boxes, enhanced);
+        enhancedImage = enhancedCanvas.transferToImageBitmap();
+        transfer.push(enhancedImage);
+      }
+      self.postMessage({id, result: {model: selected, requested, reason, raw: raw.boxes, enhanced, fused, enhancedImage, provider: raw.provider}}, transfer);
+      return;
+    }
     const start=performance.now();
     let selected=requested,reason=null;
     if(requested==='auto') ({model:selected,reason}=liveAutoRoute(luma(bitmap),precisionUntil,start));
-    const raw=await branch(bitmap,selected);
+    const raw=await branch(bitmap,selected,LIVE_CANDIDATE);
     if(requested==='auto' && selected==='B' && autoNeedsPrecision(1,raw.boxes)) precisionUntil=performance.now()+1700;
     let fused;
     if(selected==='C'){
       const enhanced=await enhance(bitmap);
-      fused=fuse(raw.boxes,(await branch(enhanced,'C')).boxes);
+      fused=fuse(raw.boxes,(await branch(enhanced,'C',LIVE_CANDIDATE)).boxes);
     }
     self.postMessage({id,result:{model:selected,requested,reason,raw:raw.boxes,fused,provider:raw.provider}});
   }catch(error){ self.postMessage({id,error:error?.message||'后台推理失败'}); }

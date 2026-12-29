@@ -1,8 +1,8 @@
-import { bindScan } from './scan.js?v=enhance-1';
-import { bindVideo } from './video.js';
-import { bindCamera } from './camera.js?v=controls-3';
+import { bindScan } from './scan.js?v=hakimi-3';
+import { bindVideo } from './video.js?v=hakimi-3';
+import { bindCamera } from './camera.js?v=hakimi-3';
 
-import { bindDetection } from './detection.js?v=detection-8';
+import { bindDetection } from './detection.js?v=hakimi-3';
 
 const panels = ['detection', 'photo', 'video', 'camera', 'scan'];
 const stopScan = bindScan();
