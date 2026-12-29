@@ -29,11 +29,15 @@ async function model(key, onProgress) {
   if (!cache.has(key)) cache.set(key, (async () => {
     const label = labels[key] || '模型';
     if (onProgress) onProgress(`正在加载${label}…`);
-    const ort = await runtime(onProgress);
-    const bytes = await loadModelBytes(files[key], import.meta.url, label, onProgress);
+    // Only start work required by this branch. Keep session creation serial.
+    const [ort, bytes, gpu] = await Promise.all([
+      runtime(onProgress),
+      loadModelBytes(files[key], import.meta.url, label, onProgress),
+      hasGpu(),
+    ]);
     if (onProgress) onProgress(`正在初始化${label}推理引擎…`);
     let session, provider = 'wasm';
-    if (await hasGpu()) {
+    if (gpu) {
       try { session = await ort.InferenceSession.create(bytes, {executionProviders:['webgpu']}); provider = 'webgpu'; }
       catch { /* browsers/graphs without support use CPU */ }
     }

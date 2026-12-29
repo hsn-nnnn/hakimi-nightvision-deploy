@@ -17,9 +17,13 @@ async function detector(model, status) {
       const label = model === 'C' ? '高精度检测模型' : '快速检测模型';
       status?.(`正在加载${label}…`);
       const vendor = new URL('./vendor/', import.meta.url);
-      const ort = await import(new URL('ort.all.min.mjs', vendor));
-      await prepareOrtRuntime(ort, vendor, status);
-      const bytes = await loadModelBytes(FILES[model], import.meta.url, label, status);
+      const [ort, bytes] = await Promise.all([
+        import(new URL('ort.all.min.mjs', vendor)).then(async runtime => {
+          await prepareOrtRuntime(runtime, vendor, status);
+          return runtime;
+        }),
+        loadModelBytes(FILES[model], import.meta.url, label, status),
+      ]);
       status?.(`正在初始化${label}推理引擎…`);
       let session, provider = 'wasm';
       try {
@@ -300,6 +304,13 @@ export function bindDetection() {
   const get = id => document.getElementById('detect-' + id);
   const ui = Object.fromEntries(['file', 'choose', 'sample', 'mode', 'run', 'status', 'error', 'confidence', 'confidence-value', 'results', 'raw', 'enhanced', 'fused', 'raw-card', 'enhanced-card', 'fused-card', 'raw-count', 'enhanced-count', 'fused-count', 'summary', 'save', 'empty', 'name'].map(id => [id,get(id)]));
   let image = null, result = null, busy = false, revision = 0, fileName = '';
+  // Only the currently loaded still photo is immutable. Video and live frames
+  // bypass this cache. Keep at most one enhancement bitmap, shared by reference.
+  const photoResults = new Map();
+  function forgetPhoto() {
+    photoResults.get('C')?.enhancedImage?.close?.();
+    photoResults.clear();
+  }
   const views = [...ui.results.querySelectorAll('[data-detect-view]')];
   function selectView(view) {
     ui.results.dataset.view = view;
@@ -336,9 +347,7 @@ export function bindDetection() {
     ui.summary.textContent = final.length ? counts.map((n,i) => n ? CLASSES[i] + ' × ' + n : '').filter(Boolean).join(' · ') : '当前置信度下没有检测到目标';
   }
   function clearResult() {
-    const prev = result;
     result = null;
-    prev?.enhancedImage?.close?.();
     ui.results.dataset.dual = 'false';
     selectView('raw');
     ui['enhanced-card'].hidden = ui['fused-card'].hidden = true;
@@ -354,6 +363,7 @@ export function bindDetection() {
       if (file.size > 50 * 1024 ** 2) throw new Error('照片超过 50 MB。');
       bitmap = await decodePhoto(file);
       image = rgbCanvas(bitmap);
+      forgetPhoto();
       fileName = file.name;
       ui.name.textContent = fileName;
       revision++;
@@ -367,12 +377,30 @@ export function bindDetection() {
     busy = true; controls(); error(''); clearResult();
     const id = revision, model = ui.mode.value, started = performance.now();
     try {
-      result = await detectImage(image, model, status, () => revision === id);
-      if (revision !== id) return;
+      const cached = photoResults.get(model);
+      if (cached) {
+        // The user may request the explicit model after an automatic decision.
+        result = cached.requested === model ? cached : {...cached, requested: model, reason: null};
+      } else {
+        // A first automatic decision may produce a new full-size enhancement.
+        // Release the old bitmap before inference; never guess the auto route.
+        if (model === 'auto') {
+          photoResults.get('C')?.enhancedImage?.close?.();
+          photoResults.delete('C');
+        }
+        const detected = await detectImage(image, model, status, () => revision === id);
+        if (revision !== id) { detected.enhancedImage?.close?.(); return; }
+        photoResults.set(detected.model, detected);
+        if (model === 'auto') photoResults.set('auto', detected);
+        result = detected;
+      }
       selectView(result.model === 'C' ? 'fused' : 'raw');
       refresh();
       const engineTag = result.provider ? result.provider.toUpperCase() : 'WASM';
-      status('检测完成 · ' + modeLabel(result) + ' · ' + engineTag + ' · 耗时 ' + ((performance.now() - started) / 1000).toFixed(2) + ' 秒');
+      const elapsed = performance.now() - started;
+      const timing = cached ? '复用本图结果 · ' + elapsed.toFixed(1) + ' 毫秒'
+        : '耗时 ' + (elapsed / 1000).toFixed(2) + ' 秒';
+      status('检测完成 · ' + modeLabel(result) + ' · ' + engineTag + ' · ' + timing);
     } catch (e) { error(e.message || '检测失败，请重试。'); status('检测失败'); }
     finally { busy = false; controls(); }
   }
@@ -383,7 +411,13 @@ export function bindDetection() {
     const bytes = Uint8Array.from(atob(SAMPLE_JPEG), char => char.charCodeAt(0));
     load(new File([bytes], '暗光猫咪.jpg', {type: 'image/jpeg'}));
   });
-  ui.mode.addEventListener('change', () => { clearResult(); controls(); if (image) status('模式已切换，请重新检测。'); });
+  ui.mode.addEventListener('change', () => {
+    // Do not retain a large native-resolution bitmap across modes.
+    if (image && Math.max(image.width, image.height) > 1600) forgetPhoto();
+    clearResult();
+    controls();
+    if (image) status('模式已切换，请重新检测。');
+  });
   ui.run.addEventListener('click', run);
   ui.confidence.addEventListener('input', () => { ui['confidence-value'].value = ui.confidence.value + '%'; refresh(); });
   ui.save.addEventListener('click', () => {
@@ -406,10 +440,16 @@ export function bindDetection() {
     for (const other of sources) other.setAttribute('aria-pressed', String(other === button));
     photoPane.hidden = source !== 'photo';
     mediaPane.hidden = source === 'photo';
+    if (source !== 'photo' && result?.model !== 'C') forgetPhoto();
     media.setSource(source);
   });
-  window.addEventListener('pagehide', () => { result?.enhancedImage?.close?.(); });
-  return () => media.stop(true);
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) forgetPhoto();
+  });
+  return () => {
+    if (result?.model !== 'C') forgetPhoto();
+    media.stop(true);
+  };
 }
 
 

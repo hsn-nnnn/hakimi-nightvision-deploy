@@ -6,6 +6,9 @@ const ORT_VERSION = '1.22.0';
 const GH_REPO_PREFIX = 'hsn-nnnn/hakimi-nightvision-deploy@main/workbench';
 
 let wasmBinaryPromise = null;
+// Prefer a working mirror for subsequent downloads in this context.
+// Never probe extra URLs or reorder the local last-resort fallback.
+let preferredMirror = '';
 
 export function isGitHubPagesHost() {
   try {
@@ -60,6 +63,9 @@ export async function fetchBinaryWithProgress(
     return cached;
   }
 
+  if (preferredMirror && urls.length > 2 && urls[1].startsWith(preferredMirror + '/')) {
+    urls = [urls[1], urls[0], ...urls.slice(2)];
+  }
   let lastError = null;
   for (let i = 0; i < urls.length; i++) {
     const url = urls[i];
@@ -134,6 +140,7 @@ export async function fetchBinaryWithProgress(
         throw new Error(`文件未下载完整 (${merged.byteLength}/${total})`);
       }
 
+      if (!isLast && urls.length > 2) preferredMirror = new URL(url).origin;
       await writeToCache(cacheKey, merged);
       return merged.buffer;
     } catch (err) {
