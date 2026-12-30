@@ -1,7 +1,7 @@
 // Shared binary asset loader with Cache API persistence, GitHub Pages CDN
 // acceleration (gcore/cdn.jsdelivr.net), stall-watchdog fallback, and progress reporting.
 
-const CACHE_NAME = 'hakimi-onnx-v1';
+const CACHE_NAME = 'hakimi-onnx-v2';
 const ORT_VERSION = '1.22.0';
 const GH_REPO_PREFIX = 'hsn-nnnn/hakimi-nightvision-deploy@main/workbench';
 
