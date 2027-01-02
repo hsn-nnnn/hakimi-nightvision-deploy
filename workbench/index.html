@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./styles.css?v=hakimi-5">
   <link rel="stylesheet" href="./studio-ui.css?v=hakimi-5">
   <script type="module" src="./main.js?v=hakimi-5"></script>
-  <script type="module" src="./modes.js?v=hakimi-7"></script>
+  <script type="module" src="./modes.js?v=hakimi-8"></script>
   <script type="module" src="./studio-ui.js?v=hakimi-5"></script>
   <link rel="stylesheet" href="./scan.css?v=hakimi-5">
   <link rel="stylesheet" href="./hakimi-theme.css?v=hakimi-7">
@@ -288,8 +288,8 @@
           <p id="dm-error" class="error" role="alert" hidden></p>
           <div id="dm-empty" class="empty detect-empty">
             <div class="empty-icon"><svg class="icon"><use href="#video-icon"/></svg></div>
-            <h2>选择视频或开启摄像头</h2>
-            <p>检测在本机完成，速度取决于设备与检测模式。</p>
+            <h2 id="dm-empty-title">选择一段视频</h2>
+            <p id="dm-empty-description">按设定频率检测视频中的目标，支持暂停和导出检测结果。</p>
           </div>
           <div id="dm-result" class="dm-result" data-view="raw" hidden>
             <div class="detect-result-header">

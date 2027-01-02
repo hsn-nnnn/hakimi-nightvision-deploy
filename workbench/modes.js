@@ -2,7 +2,7 @@ import { bindScan } from './scan.js?v=hakimi-6';
 import { bindVideo } from './video.js?v=hakimi-5';
 import { bindCamera } from './camera.js?v=hakimi-5';
 
-import { bindDetection } from './detection.js?v=hakimi-7';
+import { bindDetection } from './detection.js?v=hakimi-8';
 
 const panels = ['detection', 'photo', 'video', 'camera', 'scan'];
 const stopScan = bindScan();

@@ -67,7 +67,7 @@ export function bindDetectionMedia({detectImage, draw, modeLabel}) {
   const get = id => document.getElementById('dm-' + id);
   const ui = Object.fromEntries(['file','choose','start','pause','mode','fps','confidence','confidence-value',
     'seek','time','status','error','name','raw','canvas','overlay','output','count','summary','export','camera-start','video-options',
-    'empty','result','preview','source-label','view-raw','view-detect'].map(id => [id,get(id)]));
+    'empty','empty-title','empty-description','result','preview','source-label','view-raw','view-detect'].map(id => [id,get(id)]));
   let source = 'photo', url = null, stream = null, fileName = '', running = false, loading = false, generation = 0;
   let sampleIndex = 0, records = [], latest = null, fps = 2, cameraStart = 0;
   let live = null, videoMode = 'auto', cameraMode = 'auto', overlayTimer = null;
@@ -170,7 +170,11 @@ export function bindDetectionMedia({detectImage, draw, modeLabel}) {
     error(''); ui.name.textContent = '';
     ui.overlay.hidden = true;
     ui['source-label'].textContent = next === 'camera' ? '实时画面（最近检测框）' : '原视频采样帧';
-    status(next === 'camera' ? '实时默认自动检测，后台处理最新画面。' : '选择视频后按采样频率逐帧检测，可暂停或导出结果。');
+    ui['empty-title'].textContent = next === 'camera' ? '开启摄像头' : '选择一段视频';
+    ui['empty-description'].textContent = next === 'camera'
+      ? '实时识别取景画面中的目标，并显示检测框。'
+      : '按设定频率检测视频中的目标，支持暂停和导出检测结果。';
+    status(next === 'camera' ? '实时默认自动检测，后台处理最新画面。' : '选择视频后按采样频率逐帧检测，支持暂停和导出结果。');
     controls();
   }
   async function loadVideo(file) {
