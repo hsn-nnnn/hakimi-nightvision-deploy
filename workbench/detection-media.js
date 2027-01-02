@@ -25,6 +25,25 @@ function awaitMedia(video, event, timeout = 12000, start = () => {}) {
   });
 }
 
+async function startCameraPreview(video, stream, isActive) {
+  video.muted = true;
+  video.playsInline = true;
+  video.autoplay = true;
+  video.srcObject = stream;
+  const deadline = performance.now() + 12000;
+  let timer;
+  try {
+    await Promise.race([
+      video.play(),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('摄像头画面启动超时，请重试。')), 12000); })
+    ]);
+  } finally { clearTimeout(timer); }
+  while (isActive() && (video.readyState < 2 || !video.videoWidth || !video.videoHeight)) {
+    if (performance.now() >= deadline) throw new Error('摄像头画面读取超时，请重试。');
+    await sleep(50);
+  }
+}
+
 function frameOf(video, edge = 1280) {
   if (!video.videoWidth || !video.videoHeight || video.readyState < 2) throw new Error('视频画面尚未就绪。');
   const scale = Math.min(1, edge / Math.max(video.videoWidth, video.videoHeight));
@@ -85,6 +104,7 @@ export function bindDetectionMedia({detectImage, draw, modeLabel}) {
   }
   function clearOverlay() {
     clearTimeout(overlayTimer); overlayTimer=null;
+    ui.overlay.hidden = true;
     const context=ui.overlay.getContext('2d');
     context.clearRect(0,0,ui.overlay.width,ui.overlay.height);
   }
@@ -107,8 +127,9 @@ export function bindDetectionMedia({detectImage, draw, modeLabel}) {
     if (source === 'camera' && stream) {
       clearOverlay();
       const remaining=1500-(performance.now()-(cameraStart+latest.time*1000));
-      if (remaining > 0) {
+      if (remaining > 0 && boxes.length) {
         draw(ui.overlay, frame, boxes, true);
+        ui.overlay.hidden = false;
         overlayTimer=setTimeout(clearOverlay,remaining);
       }
     }
@@ -148,7 +169,7 @@ export function bindDetectionMedia({detectImage, draw, modeLabel}) {
     if (Number(ui.confidence.value) < Number(ui.confidence.min)) ui.confidence.value = ui.confidence.min;
     ui['confidence-value'].value = ui.confidence.value+'%'; ui.confidence.style.setProperty('--fill', ui['confidence-value'].value);
     error(''); ui.name.textContent = '';
-    ui.overlay.hidden=next!=='camera';
+    ui.overlay.hidden = true;
     ui['source-label'].textContent = next === 'camera' ? '实时画面（最近检测框）' : '原视频采样帧';
     status(next === 'camera' ? '实时默认自动检测，后台处理最新画面。' : '选择视频后按采样频率逐帧检测，可暂停或导出结果。');
     controls();
@@ -221,13 +242,15 @@ export function bindDetectionMedia({detectImage, draw, modeLabel}) {
     if (!navigator.mediaDevices?.getUserMedia) { error('当前浏览器不支持摄像头，请使用 HTTPS 或 localhost。'); return; }
     const id = ++generation; loading = true; error(''); resetOutput(); controls();
     status('等待摄像头权限…');
+    let previewReady = false;
     try {
       const incoming = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:540},frameRate:{ideal:30,max:30},facingMode:{ideal:'environment'}},audio:false});
       if (!active(id)) { incoming.getTracks().forEach(track => track.stop()); return; }
       stream = incoming; controls();
       for (const track of stream.getVideoTracks()) track.addEventListener('ended', () => { if (active(id)) stop(true); });
-      await awaitMedia(ui.raw, 'loadeddata', 12000, () => { ui.raw.srcObject = stream; ui.raw.play().catch(() => {}); });
+      await startCameraPreview(ui.raw, stream, () => active(id));
       if (!active(id)) return;
+      previewReady = true;
       cameraStart = performance.now(); loading = false; running = true; live = createLiveDetector(); controls();
       status(live ? '预览已开启 · 正在加载后台检测模型…' : '预览已开启 · 兼容检测模式…');
       let smoothFps=0;
@@ -247,7 +270,12 @@ export function bindDetectionMedia({detectImage, draw, modeLabel}) {
       if (active(id)) {
         const message = e.name === 'NotAllowedError' ? '未获得摄像头权限，请在浏览器设置中允许后重试。' :
           e.name === 'NotFoundError' ? '未找到可用摄像头。' : (e.message || '摄像头启动失败。');
-        stop(true); error(message); status('摄像头检测已停止。');
+        if (previewReady && stream) {
+          live?.close(); live = null; clearOverlay();
+          error(message); status('检测暂不可用，摄像头预览仍在运行。关闭后可重新开启检测。');
+        } else {
+          stop(true); error(message); status('摄像头检测已停止。');
+        }
       }
     } finally { if (active(id)) { loading = false; running = false; controls(); } }
   }

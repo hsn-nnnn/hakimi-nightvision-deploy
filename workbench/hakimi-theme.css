@@ -315,7 +315,7 @@ body {
   }
 }
 
-.detect-card canvas {
+.detect-card canvas:not(#dm-overlay) {
   background: var(--navy-deep) !important;
 }
 
@@ -760,3 +760,7 @@ select.scene-select:focus-visible, select.scene-select:open {
   #scan-mode .hakimi-note b { display: none; }
   .scan-options { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); }
 }
+
+/* Detection boxes are rendered over the live video, never over an opaque canvas. */
+#dm-raw, #dm-overlay { border: 0 !important; }
+#dm-overlay { background: transparent !important; box-shadow: none !important; pointer-events: none; }

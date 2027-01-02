@@ -1,4 +1,4 @@
-import { bindDetectionMedia } from './detection-media.js?v=hakimi-5';
+import { bindDetectionMedia } from './detection-media.js?v=hakimi-7';
 import { createEnhancer } from './inference.js?v=hakimi-5';
 import { decodePhoto, modelInput, calculateCorrection, applyCorrection } from './photo.js?v=hakimi-5';
 import { CLASS_NAMES, CLASSES, SETTINGS, letterbox, decodeYolo, fuse, visibleBoxes, exportBoxes, autoNeedsPrecision } from './detection-core.js?v=hakimi-5';
