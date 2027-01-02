@@ -28,7 +28,6 @@ function awaitMedia(video, event, timeout = 12000, start = () => {}) {
 async function startCameraPreview(video, stream, isActive) {
   video.muted = true;
   video.playsInline = true;
-  video.autoplay = true;
   video.srcObject = stream;
   const deadline = performance.now() + 12000;
   let timer;
